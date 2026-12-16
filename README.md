@@ -89,3 +89,7 @@ npm run typecheck
 `src/client.ts` handles sign-in, retries and errors. Each file in `src/tools/` defines the tools for one area.
 Acronis publishes an OpenAPI file for each API, for example
 <https://developer.acronis.com/doc/alerts/v1/reference/openapi.json>.
+
+## Licence
+
+[MIT](LICENSE)
