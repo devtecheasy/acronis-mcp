@@ -10,10 +10,7 @@ You need Node.js 22.18 or later, and an API client created in the Acronis Manage
 whatever that API client can, in its tenant and every tenant beneath it, so create the client in the lowest tenant that
 covers what you need.
 
-```sh
-npm install
-npm run build
-```
+There is nothing to install first: `npx` downloads and builds the server from GitHub, which makes the first start slower.
 
 | Variable | Required | Meaning |
 | --- | --- | --- |
@@ -29,17 +26,20 @@ claude mcp add acronis \
   --env ACRONIS_BASE_URL=https://eu2-cloud.acronis.com \
   --env ACRONIS_CLIENT_ID=... \
   --env ACRONIS_CLIENT_SECRET=... \
-  -- node /absolute/path/to/acronis-mcp/dist/index.js
+  -- npx -y github:devtecheasy/acronis-mcp#v0.1.0
 ```
 
-### Other MCP clients
+### Claude Desktop and other MCP clients
+
+For Claude Desktop, add this to `claude_desktop_config.json` (Settings > Developer > Edit Config), then quit and reopen
+the app. If the file already has an `mcpServers` section, add only the `acronis` entry to it.
 
 ```json
 {
   "mcpServers": {
     "acronis": {
-      "command": "node",
-      "args": ["/absolute/path/to/acronis-mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "github:devtecheasy/acronis-mcp#v0.1.0"],
       "env": {
         "ACRONIS_BASE_URL": "https://eu2-cloud.acronis.com",
         "ACRONIS_CLIENT_ID": "...",
@@ -50,7 +50,22 @@ claude mcp add acronis \
 }
 ```
 
+If the app cannot find `npx`, use its full path, which `which npx` prints. The client secret is stored in this file as
+plain text, so do not share or commit it.
+
 Then ask the assistant to run `acronis_whoami` to check the connection.
+
+`#v0.1.0` pins the version. Without it you get the latest code on `main`, which would run with your Acronis credentials.
+
+### From a local copy
+
+```sh
+git clone https://github.com/devtecheasy/acronis-mcp.git
+cd acronis-mcp
+npm install   # also builds
+```
+
+Then use `node` as the command and `/absolute/path/to/acronis-mcp/dist/index.js` as its argument.
 
 ## Tools
 
@@ -84,6 +99,7 @@ quotas and billing.
 ```sh
 npm test           # runs against a fake Acronis; no account needed
 npm run typecheck
+npm run build      # after changing the source
 ```
 
 `src/client.ts` handles sign-in, retries and errors. Each file in `src/tools/` defines the tools for one area.
